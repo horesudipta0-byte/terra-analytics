@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #fcfaf2;     /* Warm Cream */
+  --foreground: #1c1917;     /* Warm Charcoal */
+  --card: #ffffff;           /* Clean White */
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #d4a373;        /* Warm Golden Brown */
+  --primary-foreground: #ffffff;
+  --secondary: #faedcd;      /* Soft Yellow-Cream */
+  --secondary-foreground: #1c1917;
+  --muted: #f5f2eb;          /* Muted warm grey */
+  --muted-foreground: #78716c;
+  --accent: #e9d8a6;         /* Soft Golden Yellow */
+  --accent-foreground: #1c1917;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e7e3d4;         /* Soft border */
+  --input: #e7e3d4;
+  --ring: #d4a373;
+  --radius: 0.75rem;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+  margin: 0;
 }
+
+/* Custom Scrollbar for Geospatial Theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
