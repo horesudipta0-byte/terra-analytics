@@ -211,51 +211,51 @@ export default function MapViewer() {
         </div>
 
         {/* Layer Manager Panel (Floating Left) */}
-        <div className="absolute top-4 right-4 z-10 bg-white/95 backdrop-blur-sm border border-[#e7e3d4] w-64 rounded-xl shadow-lg flex flex-col max-h-[80%] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#e7e3d4] flex items-center justify-between bg-[#fcfaf2]">
-            <span className="text-xs font-bold text-stone-800 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#d4a373]" />
-              Layer Manager
+        <div className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur-sm border border-[#e7e3d4] w-48 rounded-lg shadow-md flex flex-col max-h-[85%] overflow-hidden">
+          <div className="px-3 py-1.5 border-b border-[#e7e3d4] flex items-center justify-between bg-[#fcfaf2]">
+            <span className="text-[10px] font-bold text-stone-850 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#d4a373]" />
+              Layers
             </span>
           </div>
-          <div className="flex-1 p-3 overflow-y-auto space-y-1.5">
-            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 px-1">GIS Features</div>
+          <div className="flex-1 p-2 overflow-y-auto space-y-1">
+            <div className="text-[8px] font-bold text-stone-400 uppercase tracking-wider mb-0.5 px-1">GIS Features</div>
             {[
               { id: "buildings", label: "Buildings", color: "bg-red-400" },
               { id: "trees", label: "Trees", color: "bg-emerald-500" },
               { id: "roads", label: "Roads", color: "bg-amber-400" },
             ].map(l => (
-              <label key={l.id} className="flex items-center justify-between p-1.5 hover:bg-[#fcfaf2] rounded-lg cursor-pointer text-xs font-semibold text-stone-700">
-                <span className="flex items-center gap-2">
-                  <span className={`w-2.5 h-2.5 rounded ${l.color}`} />
+              <label key={l.id} className="flex items-center justify-between p-1 hover:bg-[#fcfaf2] rounded cursor-pointer text-[10px] font-semibold text-stone-700">
+                <span className="flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-sm ${l.color}`} />
                   {l.label}
                 </span>
                 <input 
                   type="checkbox" 
                   checked={layers[l.id as keyof typeof layers]} 
                   onChange={() => toggleLayer(l.id as keyof typeof layers)}
-                  className="rounded text-[#d4a373] focus:ring-[#ring] w-3.5 h-3.5 border-stone-300"
+                  className="rounded text-[#d4a373] focus:ring-[#ring] w-3 h-3 border-stone-300"
                 />
               </label>
             ))}
 
-            <div className="h-px bg-[#e7e3d4] my-2" />
-            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 px-1">Rasters & Terrain</div>
+            <div className="h-px bg-[#e7e3d4] my-1.5" />
+            <div className="text-[8px] font-bold text-stone-400 uppercase tracking-wider mb-0.5 px-1">Rasters & Terrain</div>
             {[
               { id: "ortho", label: "Orthophoto" },
-              { id: "dsm", label: "DSM (Digital Surface Model)" },
-              { id: "dtm", label: "DTM (Digital Terrain Model)" },
-              { id: "ndvi", label: "NDVI (Vegetation Index)" },
-              { id: "fcc", label: "FCC (False Color Composite)" },
-              { id: "hillshade", label: "Hillshade Model" },
+              { id: "dsm", label: "DSM Model" },
+              { id: "dtm", label: "DTM Model" },
+              { id: "ndvi", label: "NDVI Index" },
+              { id: "fcc", label: "FCC Imagery" },
+              { id: "hillshade", label: "Hillshade" },
             ].map(l => (
-              <label key={l.id} className="flex items-center justify-between p-1.5 hover:bg-[#fcfaf2] rounded-lg cursor-pointer text-xs font-medium text-stone-600">
+              <label key={l.id} className="flex items-center justify-between p-1 hover:bg-[#fcfaf2] rounded cursor-pointer text-[10px] font-medium text-stone-600">
                 <span>{l.label}</span>
                 <input 
                   type="checkbox" 
                   checked={layers[l.id as keyof typeof layers]} 
                   onChange={() => toggleLayer(l.id as keyof typeof layers)}
-                  className="rounded text-[#d4a373] focus:ring-[#ring] w-3.5 h-3.5 border-stone-300"
+                  className="rounded text-[#d4a373] focus:ring-[#ring] w-3 h-3 border-stone-300"
                 />
               </label>
             ))}

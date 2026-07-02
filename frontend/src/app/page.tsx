@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import MapViewer from "@/components/MapViewer";
 import PointCloudViewer from "@/components/PointCloudViewer";
-import BottomPanel from "@/components/BottomPanel";
+import ChatBot from "@/components/ChatBot";
 import { 
   BarChart3, 
   UploadCloud, 
@@ -131,9 +131,8 @@ export default function Home() {
           </div>
         )}
       </div>
-
-      {/* Bottom status + log console */}
-      <BottomPanel />
+      {/* Floating AI ChatBot */}
+      <ChatBot />
     </div>
   );
 }

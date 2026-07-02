@@ -7,8 +7,8 @@ import {
   BarChart3, 
   FileText, 
   Map, 
-  Settings, 
-  Layers 
+  Settings,
+  HardDrive 
 } from "lucide-react";
 
 interface SidebarProps {
@@ -19,28 +19,25 @@ interface SidebarProps {
 export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "upload", label: "Upload Dataset", icon: UploadCloud },
+    { id: "upload", label: "Upload", icon: UploadCloud },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "reports", label: "Reports", icon: FileText },
-    { id: "layout", label: "Map Layout", icon: Map },
+    { id: "layout", label: "Layout", icon: Map },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
   return (
-    <aside className="w-64 bg-white border-r border-[#e7e3d4] flex flex-col h-full shrink-0 shadow-sm">
-      {/* Platform Header */}
-      <div className="h-16 border-b border-[#e7e3d4] flex items-center px-6 gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[#d4a373] flex items-center justify-center text-white font-bold shadow-md shadow-[#d4a373]/20">
+    <aside className="w-20 bg-white border-r border-[#e7e3d4] flex flex-col h-full shrink-0 shadow-sm items-center py-4 justify-between">
+      {/* Platform Logo */}
+      <div className="flex flex-col items-center gap-1">
+        <div className="w-10 h-10 rounded-xl bg-[#d4a373] flex items-center justify-center text-white font-extrabold shadow-md shadow-[#d4a373]/25 text-lg">
           T
         </div>
-        <div>
-          <h1 className="font-semibold text-stone-900 tracking-tight leading-none text-base">Terra Analytics</h1>
-          <span className="text-[10px] text-stone-500 font-medium tracking-wider uppercase">Enterprise GIS</span>
-        </div>
+        <span className="text-[8px] text-[#d4a373] font-bold tracking-wider uppercase mt-1">TERRA</span>
       </div>
 
-      {/* Nav List */}
-      <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      {/* Nav List - Centered */}
+      <nav className="flex-1 flex flex-col justify-center gap-3 w-full px-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -48,35 +45,38 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group ${
+              className={`w-full flex flex-col items-center justify-center py-2.5 rounded-xl transition-all duration-200 group relative ${
                 isActive
-                  ? "bg-[#faedcd] text-[#8c6b4a] shadow-sm shadow-[#faedcd]/40"
-                  : "text-stone-600 hover:bg-[#f5f2eb] hover:text-stone-900"
+                  ? "bg-[#faedcd] text-[#8c6b4a]"
+                  : "text-stone-500 hover:bg-[#f5f2eb] hover:text-stone-900"
               }`}
+              title={item.label}
             >
               <Icon 
-                className={`w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 ${
+                className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${
                   isActive ? "text-[#d4a373]" : "text-stone-400 group-hover:text-stone-600"
                 }`}
               />
-              {item.label}
+              <span className="text-[9px] font-bold mt-1 text-center truncate w-full max-w-[64px]">
+                {item.label}
+              </span>
+              
+              {/* Active Indicator Bar */}
+              {isActive && (
+                <div className="absolute left-0 top-1/4 bottom-1/4 w-1 bg-[#d4a373] rounded-r-full" />
+              )}
             </button>
           );
         })}
       </nav>
 
-      {/* System Status Summary */}
-      <div className="p-4 border-t border-[#e7e3d4] bg-[#fcfaf2]/50">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-semibold text-stone-700">Storage Usage</span>
-        </div>
-        <div className="w-full bg-[#e7e3d4] rounded-full h-1.5 overflow-hidden">
-          <div className="bg-[#d4a373] h-1.5 rounded-full" style={{ width: "34%" }} />
-        </div>
-        <div className="flex justify-between items-center mt-1.5 text-[10px] font-medium text-stone-500">
-          <span>34.2 GB of 100 GB</span>
-          <span className="text-[#d4a373]">34%</span>
+      {/* Storage Indicator Button at bottom */}
+      <div className="w-full px-2 flex flex-col items-center gap-2">
+        <div 
+          className="w-10 h-10 rounded-xl bg-[#fcfaf2] border border-[#e7e3d4] flex items-center justify-center text-stone-500 hover:text-[#d4a373] cursor-pointer group transition-all"
+          title="Storage: 34.2 GB of 100 GB used"
+        >
+          <HardDrive className="w-4.5 h-4.5 group-hover:scale-110 transition-transform" />
         </div>
       </div>
     </aside>

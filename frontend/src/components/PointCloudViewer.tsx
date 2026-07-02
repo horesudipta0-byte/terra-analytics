@@ -20,7 +20,7 @@ export default function PointCloudViewer() {
   const [clipMode, setClipMode] = useState(false);
 
   return (
-    <div className="w-80 bg-white border-l border-[#e7e3d4] flex flex-col h-full shrink-0 shadow-sm overflow-hidden">
+    <div className="flex-1 bg-white border-l border-[#e7e3d4] flex flex-col h-full shadow-sm overflow-hidden min-w-0">
       {/* Header */}
       <div className="h-16 border-b border-[#e7e3d4] flex items-center justify-between px-6 bg-[#fcfaf2] shrink-0">
         <div className="flex items-center gap-2">
