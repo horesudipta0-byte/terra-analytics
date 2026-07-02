@@ -11,11 +11,14 @@ import {
   Ruler, 
   Navigation, 
   Search, 
-  Info,
   Edit2
 } from "lucide-react";
 
-export default function MapViewer() {
+interface MapViewerProps {
+  features?: any;
+}
+
+export default function MapViewer({ features }: MapViewerProps) {
   const [layers, setLayers] = useState({
     buildings: true,
     trees: true,
@@ -29,13 +32,32 @@ export default function MapViewer() {
     footprint: true,
   });
 
-  const [activeTool, setActiveTool] = useState("select"); // select, measure, draw
-  const [coords, setCoords] = useState({ x: 77.5946, y: 12.9716 }); // Bangalore coordinates default
+  const [activeTool, setActiveTool] = useState("select");
+  const [coords, setCoords] = useState({ x: 77.5946, y: 12.9716 });
   const [zoom, setZoom] = useState(16);
 
   const toggleLayer = (key: keyof typeof layers) => {
     setLayers(prev => ({ ...prev, [key]: !prev[key] }));
   };
+
+  // Convert GPS coordinates to local SVG layout coordinate space
+  const projectCoords = (lngLat: number[]) => {
+    const [lng, lat] = lngLat;
+    const minLng = 77.5900;
+    const maxLng = 77.6000;
+    const minLat = 12.9700;
+    const maxLat = 12.9800;
+    
+    const x = ((lng - minLng) / (maxLng - minLng)) * 800;
+    const y = (1.0 - (lat - minLat) / (maxLat - minLat)) * 600;
+    return [x, y];
+  };
+
+  // Filter features if database features are passed from API
+  const buildingFeatures = features?.features?.filter((f: any) => f.properties?.feature_type === "building") || [];
+  const treeFeatures = features?.features?.filter((f: any) => f.properties?.feature_type === "tree") || [];
+  const roadFeatures = features?.features?.filter((f: any) => f.properties?.feature_type === "road") || [];
+  const hasDBFeatures = (features?.features?.length ?? 0) > 0;
 
   return (
     <div className="flex-1 bg-[#f5f2eb] relative flex flex-col min-w-0 border-r border-[#e7e3d4] h-full overflow-hidden">
@@ -86,7 +108,6 @@ export default function MapViewer() {
 
       {/* Main Map Render Zone */}
       <div className="flex-1 relative overflow-hidden" onMouseMove={(e) => {
-        // Mock coordinate display shifting slightly with mouse
         const rect = e.currentTarget.getBoundingClientRect();
         const pctX = (e.clientX - rect.left) / rect.width;
         const pctY = (e.clientY - rect.top) / rect.height;
@@ -101,7 +122,6 @@ export default function MapViewer() {
             {/* Soft grid lines to resemble a map grid */}
             <div className="absolute inset-0 bg-[radial-gradient(#e7e3d4_1.5px,transparent_1.5px)] [background-size:24px_24px]" />
             
-            {/* Draw a beautiful vector simulation overlay */}
             <svg className="w-full h-full absolute inset-0">
               {/* Orthophoto Base Simulation */}
               {layers.ortho && (
@@ -120,43 +140,87 @@ export default function MapViewer() {
                 <rect width="100%" height="100%" fill="url(#hill)" />
               )}
 
-              {/* Roads vector layer */}
-              {layers.roads && (
-                <g stroke="#ffffff" strokeWidth="6" strokeLinecap="round" opacity="0.8">
-                  <path d="M 100 100 L 500 300 L 800 200" stroke="#f5d0a9" strokeWidth="8" />
-                  <path d="M 300 200 L 320 600" stroke="#f5d0a9" strokeWidth="8" />
-                  <path d="M 100 100 L 500 300 L 800 200" />
-                  <path d="M 300 200 L 320 600" />
-                </g>
-              )}
+              {/* RENDER ACTUAL DATABASE FEATURES OR FALLBACK MOCKS */}
+              {hasDBFeatures ? (
+                <>
+                  {/* Roads vector layer */}
+                  {layers.roads && (
+                    <g stroke="#faedcd" strokeWidth="4" strokeLinecap="round" opacity="0.9">
+                      {roadFeatures.map((f: any, idx: number) => {
+                        const pathStr = f.geometry.coordinates
+                          .map(projectCoords)
+                          .map((p: any, i: number) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`)
+                          .join(" ");
+                        return <path key={idx} d={pathStr} stroke="#d4a373" strokeWidth="3.5" fill="none" />;
+                      })}
+                    </g>
+                  )}
 
-              {/* Trees layer */}
-              {layers.trees && (
-                <g fill="#10b981" fillOpacity="0.3" stroke="#047857" strokeWidth="1.5">
-                  <circle cx="200" cy="150" r="15" />
-                  <circle cx="230" cy="180" r="18" />
-                  <circle cx="210" cy="200" r="12" />
-                  <circle cx="450" cy="350" r="22" />
-                  <circle cx="480" cy="320" r="16" />
-                  <circle cx="650" cy="150" r="25" />
-                  {/* Centroid dots */}
-                  <circle cx="200" cy="150" r="3" fill="#047857" />
-                  <circle cx="230" cy="180" r="3" fill="#047857" />
-                  <circle cx="210" cy="200" r="3" fill="#047857" />
-                  <circle cx="450" cy="350" r="3" fill="#047857" />
-                  <circle cx="480" cy="320" r="3" fill="#047857" />
-                  <circle cx="650" cy="150" r="3" fill="#047857" />
-                </g>
-              )}
+                  {/* Trees layer */}
+                  {layers.trees && (
+                    <g fill="#10b981" fillOpacity="0.35" stroke="#047857" strokeWidth="1">
+                      {treeFeatures.map((f: any, idx: number) => {
+                        const [x, y] = projectCoords(f.geometry.coordinates);
+                        const r = f.properties?.canopy_diameter ? f.properties.canopy_diameter * 2.5 : 8;
+                        return (
+                          <g key={idx}>
+                            <circle cx={x} cy={y} r={r} />
+                            <circle cx={x} cy={y} r={1.5} fill="#047857" />
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
 
-              {/* Buildings vector layer (red fill, yellow outline) */}
-              {layers.buildings && (
-                <g fill="#ef4444" fillOpacity="0.35" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round">
-                  <polygon points="350,120 420,130 410,180 340,170" />
-                  <polygon points="520,220 580,240 560,290 500,270" />
-                  <polygon points="150,350 250,330 230,420 130,440" />
-                  <polygon points="580,80 660,110 640,160 560,130" />
-                </g>
+                  {/* Buildings vector layer (red fill, yellow outline) */}
+                  {layers.buildings && (
+                    <g fill="#ef4444" fillOpacity="0.35" stroke="#f59e0b" strokeWidth="1.5" strokeLinejoin="round">
+                      {buildingFeatures.map((f: any, idx: number) => {
+                        const points = f.geometry.coordinates[0].map(projectCoords);
+                        const pointsStr = points.map((p: any) => `${p[0]},${p[1]}`).join(" ");
+                        return <polygon key={idx} points={pointsStr} />;
+                      })}
+                    </g>
+                  )}
+                </>
+              ) : (
+                // Mock fallback features
+                <>
+                  {/* Roads vector layer */}
+                  {layers.roads && (
+                    <g stroke="#ffffff" strokeWidth="6" strokeLinecap="round" opacity="0.8">
+                      <path d="M 100 100 L 500 300 L 800 200" stroke="#f5d0a9" strokeWidth="8" />
+                      <path d="M 300 200 L 320 600" stroke="#f5d0a9" strokeWidth="8" />
+                      <path d="M 100 100 L 500 300 L 800 200" />
+                      <path d="M 300 200 L 320 600" />
+                    </g>
+                  )}
+
+                  {/* Trees layer */}
+                  {layers.trees && (
+                    <g fill="#10b981" fillOpacity="0.3" stroke="#047857" strokeWidth="1.5">
+                      {[
+                        [200, 150, 15], [230, 180, 18], [210, 200, 12],
+                        [450, 350, 22], [480, 320, 16], [650, 150, 25]
+                      ].map((t, idx) => (
+                        <g key={idx}>
+                          <circle cx={t[0]} cy={t[1]} r={t[2]} />
+                          <circle cx={t[0]} cy={t[1]} r={3} fill="#047857" />
+                        </g>
+                      ))}
+                    </g>
+                  )}
+
+                  {/* Buildings vector layer */}
+                  {layers.buildings && (
+                    <g fill="#ef4444" fillOpacity="0.35" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round">
+                      <polygon points="350,120 420,130 410,180 340,170" />
+                      <polygon points="520,220 580,240 560,290 500,270" />
+                      <polygon points="150,350 250,330 230,420 130,440" />
+                      <polygon points="580,80 660,110 640,160 560,130" />
+                    </g>
+                  )}
+                </>
               )}
 
               {/* Point Cloud Footprint Simulation */}
